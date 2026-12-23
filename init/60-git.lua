@@ -31,6 +31,7 @@ vim.api.nvim_create_autocmd({ "BufReadCmd" }, {
 		vim.bo[ev.buf].bufhidden = "delete"
 
 		local path, ref = ev.match:match("(.*)@(.*)")
+		ref = ref:gsub(":", "/")
 		local exit = vim.system(
 			{ "git", "show", ref .. ":./" .. vim.fs.basename(path) },
 			{
@@ -67,6 +68,7 @@ vim.api.nvim_create_autocmd({ "BufReadCmd" }, {
 
 vim.api.nvim_create_user_command("GitShow", function(opts)
 	local commit = opts.fargs[1] or "HEAD"
+	commit = commit:gsub("/", ":")
 	local cursor = vim.api.nvim_win_get_cursor(0)
 	vim.cmd.split({
 		vim.api.nvim_buf_get_name(0) .. "@" .. commit,
@@ -75,7 +77,7 @@ vim.api.nvim_create_user_command("GitShow", function(opts)
 			split = opts.smods.split,
 		}
 	})
-	vim.api.nvim_win_set_cursor(0, cursor)
+	-- vim.api.nvim_win_set_cursor(0, cursor)
 end, {
 	nargs = "?",
 	desc = "git show HEAD:%",

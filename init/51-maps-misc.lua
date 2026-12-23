@@ -302,3 +302,30 @@ vim.keymap.set("v", "<c-g><c-l>", function()
 		vim.fn.setreg("+", url)
 	end
 end)
+
+vim.keymap.set("v", "zJ", function()
+	local range = {vim.fn.line("."), vim.fn.line("v")}
+	table.sort(range)
+
+	vim.ui.input(
+		{
+			prompt = "delim? ",
+			scope = "line",
+		},
+		function(delim)
+			if delim == nil then
+				return
+			end
+
+			local result = vim.iter(vim.api.nvim_buf_get_lines(0, range[1]-1, range[2], false))
+				:map(vim.trim)
+				:join(delim)
+
+			vim.api.nvim_buf_set_lines(0, range[1]-1, range[2], false, { result })
+
+			-- leave visual mode
+			vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<esc>", true, false, true), 'x', false)
+			vim.api.nvim_win_set_cursor(0, {range[1], 0})
+		end
+	)
+end)
