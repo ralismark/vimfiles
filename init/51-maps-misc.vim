@@ -27,9 +27,6 @@ nnoremap <tab> za
 " Since ^I == <tab>, we replace ^I with ^P
 noremap <c-p> <c-i>
 
-" Clear highlight
-nnoremap <silent> <esc> <cmd>nohl<cr>
-
 " Select pasted text
 
 nnoremap <c-f> "xyy

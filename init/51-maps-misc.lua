@@ -116,20 +116,28 @@ vim.keymap.set({ "n", "x" }, "k", function() if vim.v.count == 0 then return "gk
 
 -- visual mode improvements
 vim.keymap.set("x", "I", function()
+	local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+	vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+
 	if vim.fn.mode() == "v" then
 		return interp("<c-v>I")
 	elseif vim.fn.mode() == "V" then
-		return interp("<c-v>^o^I")
+		return interp("QI")
 	else
+		-- TODO swap to multicursor (Qi doesn't work due to virtualedit)
 		return interp("I")
 	end
 end)
 vim.keymap.set("x", "A", function()
+	local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+	vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+
 	if vim.fn.mode() == "v" then
 		return interp("<c-v>A")
 	elseif vim.fn.mode() == "V" then
-		return interp("<c-v>Oo$A")
+		return interp("QA")
 	else
+		-- TODO swap to multicursor (Qi doesn't work due to virtualedit)
 		return interp("A")
 	end
 end)
@@ -303,29 +311,11 @@ vim.keymap.set("v", "<c-g><c-l>", function()
 	end
 end)
 
-vim.keymap.set("v", "zJ", function()
-	local range = {vim.fn.line("."), vim.fn.line("v")}
-	table.sort(range)
+vim.keymap.set("n", "<esc>", function()
+	-- clear search highlighting
+	vim.cmd.nohlsearch()
 
-	vim.ui.input(
-		{
-			prompt = "delim? ",
-			scope = "line",
-		},
-		function(delim)
-			if delim == nil then
-				return
-			end
-
-			local result = vim.iter(vim.api.nvim_buf_get_lines(0, range[1]-1, range[2], false))
-				:map(vim.trim)
-				:join(delim)
-
-			vim.api.nvim_buf_set_lines(0, range[1]-1, range[2], false, { result })
-
-			-- leave visual mode
-			vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<esc>", true, false, true), 'x', false)
-			vim.api.nvim_win_set_cursor(0, {range[1], 0})
-		end
-	)
+	-- clear multicursors
+	local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+	vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
 end)
